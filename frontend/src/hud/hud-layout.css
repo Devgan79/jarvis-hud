@@ -1,0 +1,290 @@
+/*
+ * Cinematic layout: the particle core fills the screen and the panels float
+ * over it as glass. Loaded after hud.css and hud-themes.css.
+ */
+
+.jv-hud .jv-grid {
+  position: relative;
+  grid-template-columns: minmax(268px, 21fr) minmax(0, 58fr) minmax(268px, 21fr);
+}
+
+/* ---- Full-bleed stage --------------------------------------------------------- */
+
+.jv-hud .jv-grid > .jv-stage.jv-stage-full {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  overflow: hidden;
+}
+.jv-hud .jv-grid > .jv-stage.jv-stage-full::after {
+  display: none;
+}
+.jv-hud .jv-stage-full .jv-core {
+  top: 47%;
+  width: min(34cqw, 54cqh);
+}
+
+.jv-hud .jv-col,
+.jv-hud .jv-center {
+  position: relative;
+  z-index: 1;
+}
+/* Clicks in the empty middle fall through to the core underneath. */
+.jv-hud .jv-center {
+  pointer-events: none;
+}
+.jv-hud .jv-center .jv-modes {
+  pointer-events: auto;
+}
+
+/* ---- Glass panels ------------------------------------------------------------- */
+
+.jv-hud .jv-panel {
+  backdrop-filter: blur(9px) saturate(1.2);
+  -webkit-backdrop-filter: blur(9px) saturate(1.2);
+}
+.jv-hud .jv-top {
+  background: color-mix(in srgb, var(--jv-bg) 62%, transparent);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+.jv-hud .jv-panel.jv-grow {
+  flex-basis: 120px;
+  min-height: 120px;
+}
+.jv-hud .jv-panel.jv-chat {
+  flex-basis: 230px;
+}
+
+/* Focus view: only the core, the words and the dock. */
+.jv-hud[data-focus='on'] .jv-col,
+.jv-hud[data-focus='on'] .jv-status {
+  visibility: hidden;
+}
+
+/* ---- Centre column -------------------------------------------------------------- */
+
+.jv-hud .jv-center .jv-title {
+  position: static;
+  padding-top: 2.2vh;
+}
+.jv-hud .jv-center .jv-title h1 {
+  font-size: clamp(26px, 4.8vh, 42px);
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  font-weight: 300;
+}
+.jv-hud .jv-center .jv-title p {
+  margin-top: 8px;
+  font-family: var(--jv-display);
+  font-size: 11.5px;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: var(--jv-cyan);
+}
+.jv-hud.jv-state-offline .jv-center .jv-title p {
+  color: var(--jv-amber);
+}
+.jv-hud .jv-center .jv-status {
+  top: 17%;
+}
+.jv-hud .jv-center .jv-status-left {
+  left: 1.5%;
+}
+.jv-hud .jv-center .jv-status-right {
+  right: 1.5%;
+  text-align: right;
+}
+.jv-hud .jv-center .jv-status-right strong i {
+  margin-right: 6px;
+}
+
+/* What was said, as subtitles under the core */
+.jv-subtitles {
+  margin: auto auto 0;
+  width: min(760px, 92%);
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-bottom: 14px;
+  text-align: center;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.9);
+}
+.jv-sub-user {
+  font-size: 12.5px;
+  color: var(--jv-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.jv-sub-user::before {
+  content: '› ';
+  color: var(--jv-cyan);
+}
+.jv-sub-reply {
+  font-size: clamp(15px, 2.1vh, 19px);
+  line-height: 1.45;
+  color: var(--jv-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The mode dock: a slim pill instead of four big tiles */
+.jv-hud .jv-center .jv-modes {
+  align-self: center;
+  width: min(520px, 100%);
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+.jv-hud .jv-center .jv-mode {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 13px;
+  clip-path: none;
+}
+.jv-hud .jv-center .jv-mode-icon {
+  width: 26px;
+  height: 26px;
+  border-width: 1px;
+}
+.jv-hud .jv-center .jv-mode-active {
+  background: var(--jv-blue);
+  color: var(--jv-on-accent);
+  box-shadow: 0 0 20px rgba(var(--jv-a-rgb), 0.5);
+  font-weight: 600;
+}
+.jv-hud .jv-center .jv-mode-active .jv-mode-icon {
+  border-color: var(--jv-on-accent);
+  color: var(--jv-on-accent);
+  background: transparent;
+  box-shadow: none;
+}
+.jv-hud:is([data-shape='cut'], [data-shape='square']) .jv-center :is(.jv-modes, .jv-mode) {
+  border-radius: 0;
+}
+.jv-hud[data-shape='cut'] .jv-center .jv-modes {
+  clip-path: none;
+}
+.jv-hud[data-shape='cut'] .jv-center .jv-modes::after {
+  display: none;
+}
+
+/* ---- Settings sheet text fields -------------------------------------------------- */
+
+.jv-sheet input[type='text'] {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--jv-line);
+  border-radius: 7px;
+  background: var(--jv-inset);
+  color: var(--jv-text);
+}
+.jv-sheet input[type='text']:focus {
+  outline: none;
+  border-color: var(--jv-line-strong);
+}
+.jv-hud:is([data-shape='cut'], [data-shape='square']) .jv-sheet input[type='text'] {
+  border-radius: 0;
+}
+
+/* ---- Small screens ----------------------------------------------------------------- */
+
+@media (max-width: 1040px) {
+  .jv-hud .jv-grid > .jv-stage.jv-stage-full {
+    position: relative;
+    inset: auto;
+    order: -2;
+    height: min(440px, 62vh);
+    flex: none;
+  }
+  .jv-hud .jv-center .jv-status {
+    display: none;
+  }
+  .jv-hud .jv-center {
+    pointer-events: auto;
+  }
+  .jv-hud[data-focus='on'] .jv-col {
+    display: none;
+  }
+}
+
+/* ---- Built-in music player ---------------------------------------------------------- */
+
+.jv-music {
+  position: absolute;
+  left: 50%;
+  bottom: 148px;
+  z-index: 4;
+  width: 300px;
+  transform: translateX(-50%);
+  overflow: hidden;
+  border: 1px solid var(--jv-line-strong);
+  border-radius: 12px;
+  background: var(--jv-panel-solid);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(var(--jv-a-rgb), 0.25);
+}
+.jv-music iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+.jv-music-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 7px 10px;
+  font-size: 11.5px;
+  color: var(--jv-dim);
+}
+.jv-music-bar svg {
+  flex-shrink: 0;
+  color: var(--jv-cyan);
+}
+.jv-music-bar span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jv-music-bar button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--jv-dim);
+}
+.jv-music-bar button:hover {
+  color: var(--jv-text);
+  background: rgba(var(--jv-a-rgb), 0.18);
+}
+.jv-hud:is([data-shape='cut'], [data-shape='square']) .jv-music {
+  border-radius: 0;
+}
+
+.jv-music-local audio {
+  display: none;
+}

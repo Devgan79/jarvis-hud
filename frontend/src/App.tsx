@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { Routes, Route } from 'react-router';
+import { Routes, Route, useLocation } from 'react-router';
 import { Layout } from './components/Layout';
 import { ChatPage } from './pages/ChatPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -8,6 +8,7 @@ import { GetStartedPage } from './pages/GetStartedPage';
 import { AgentsPage } from './pages/AgentsPage';
 import { DataSourcesPage } from './pages/DataSourcesPage';
 import { LogsPage } from './pages/LogsPage';
+import { HudPage } from './pages/HudPage';
 import { CommandPalette } from './components/CommandPalette';
 import { SetupScreen } from './components/SetupScreen';
 import { Toaster } from './components/ui/sonner';
@@ -29,6 +30,7 @@ export default function App() {
       track('setup_completed', { preset: 'default' });
     }
   }, []);
+  const onHud = useLocation().pathname.startsWith('/hud');
   const prevModelRef = useRef<string>('');
   const setModels = useAppStore((s) => s.setModels);
   const setModelsLoading = useAppStore((s) => s.setModelsLoading);
@@ -128,12 +130,13 @@ export default function App() {
   }, [optInEnabled, optInDisplayName, optInEmail, optInAnonId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Wait for desktop setup before fetching identity or marking the dialog seen.
+  // The HUD runs unattended at login, so the offer waits for the classic UI.
   useEffect(() => offerAnalyticsChoice({
-    ready: setupDone,
+    ready: setupDone && !onHud,
     sharingModalSeen: optInModalSeen,
     open: () => setOptInModalOpen(true),
     markSharingModalSeen: markOptInModalSeen,
-  }), [setupDone, optInModalSeen, setOptInModalOpen, markOptInModalSeen]);
+  }), [setupDone, onHud, optInModalSeen, setOptInModalOpen, markOptInModalSeen]);
 
   // Fire model_changed when the user switches models. First mount is
   // not a "change" — only emit when both prev and current are real and
@@ -192,6 +195,8 @@ export default function App() {
     <>
       <UpdateChecker />
       <Routes>
+        {/* Full-screen HUD: rendered outside the sidebar layout. */}
+        <Route path="hud" element={<HudPage />} />
         <Route element={<Layout />}>
           <Route index element={<ChatPage />} />
           <Route path="dashboard" element={<DashboardPage />} />
@@ -204,7 +209,7 @@ export default function App() {
       </Routes>
       <Toaster position="bottom-right" />
       {commandPaletteOpen && <CommandPalette />}
-      {optInModalOpen && (
+      {optInModalOpen && !onHud && (
         <OptInModal onClose={() => setOptInModalOpen(false)} />
       )}
     </>

@@ -14,6 +14,16 @@
   </p>
 </div>
 
+> **This fork adds the JARVIS HUD**: a voice-first, always-listening desktop
+> assistant with a holographic dashboard, wake word and double-clap wake-up,
+> spoken replies, music, volume and brightness control, live news and weather,
+> a morning briefing, screen help and long-term memory, running on free cloud
+> models or Ollama. Windows 10/11.
+>
+> **Get started in one step:** run `scripts\setup-jarvis.ps1`, then read
+> **[JARVIS_HUD.md](JARVIS_HUD.md)**. Everything below is the original
+> OpenJarvis documentation.
+
 ---
 
 <div align="center">

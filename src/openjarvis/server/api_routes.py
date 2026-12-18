@@ -38,6 +38,8 @@ class SpeechSynthesizeRequest(BaseModel):
     text: str
     voice_id: Optional[str] = None
     speed: Optional[float] = None
+    # Pitch shift in Hz (negative = deeper). Only some backends support it.
+    pitch: Optional[float] = None
 
 
 class MemoryStoreRequest(BaseModel):
@@ -1152,6 +1154,20 @@ async def synthesize_speech(request: Request, body: SpeechSynthesizeRequest):
     if body.speed is not None:
         speed = body.speed
 
+    # The HUD's OpenRouter voice. Falls back to the regular voice below if
+    # the free service is busy, so a reply is never silent.
+    from openjarvis.server import hud_openrouter  # noqa: PLC0415
+
+    if voice_id.startswith(hud_openrouter.VOICE_PREFIX):
+        audio = await asyncio.to_thread(hud_openrouter.synthesize_wav, text)
+        if audio:
+            return Response(content=audio, media_type="audio/wav")
+        voice_id = ""
+
+    extra = {}
+    if body.pitch and getattr(backend, "supports_pitch", False):
+        extra["pitch_hz"] = max(-50.0, min(50.0, body.pitch))
+
     try:
         result = await asyncio.to_thread(
             backend.synthesize,
@@ -1159,6 +1175,7 @@ async def synthesize_speech(request: Request, body: SpeechSynthesizeRequest):
             voice_id=voice_id,
             speed=speed,
             output_format="wav",
+            **extra,
         )
     except Exception as exc:
         logger.exception("Speech synthesis failed")
@@ -1308,6 +1325,12 @@ def include_all_routes(app) -> None:
     app.include_router(speech_router)
     app.include_router(feedback_router)
     app.include_router(optimize_router)
+
+    from openjarvis.server.hud_routes import hud_router  # noqa: PLC0415
+    from openjarvis.server.system_routes import system_router  # noqa: PLC0415
+
+    app.include_router(system_router)
+    app.include_router(hud_router)
 
     # Agent Manager routes (if available)
     try:

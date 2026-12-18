@@ -107,6 +107,12 @@ desktop = [
     "numpy>=1.24",
     "sounddevice>=0.5",
     "soundfile>=0.12",
+    # Free keyless voice output for the HUD (speech/edge_tts.py).
+    "edge-tts>=7.0",
+    # Screenshots for the HUD "look at my screen" feature (server/hud_claude.py).
+    "pillow>=10.0",
+    # Volume control and music ducking for the HUD (server/hud_audio.py).
+    "pycaw>=20240210; sys_platform == 'win32'",
 ]
 # Local neural TTS. Kokoro pulls spacy/misaki for G2P; espeak-ng must also be
 # present on PATH (brew install espeak-ng) for out-of-dictionary words.
