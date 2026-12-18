@@ -6,6 +6,19 @@ It answers out loud, plays music on Spotify, changes your volume and screen brig
 tells you the news and weather, reads your new emails in the morning, looks at your
 screen when you ask, and remembers what you tell it.
 
+![JARVIS answering a question](media/demo.gif)
+
+<table>
+  <tr>
+    <td><img src="media/hud-nightcity.png" alt="Night City skin"></td>
+    <td><img src="media/hud-galaxy-focus.png" alt="Galaxy core in focus mode"></td>
+  </tr>
+  <tr>
+    <td><img src="media/hud-blackhole.png" alt="Black hole core"></td>
+    <td><img src="media/hud-settings.png" alt="Settings"></td>
+  </tr>
+</table>
+
 ## Install
 
 1. Download this project (**Code → Download ZIP**) and unzip it.
