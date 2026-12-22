@@ -105,7 +105,7 @@ const SETTINGS_VERSION = 6;
 export const VOICE_PRESETS = [
   { id: 'jarvis', name: 'Jarvis voice', voiceId: 'en-GB-RyanNeural', voiceSpeed: 0.98, voicePitch: 0 },
   { id: 'friendly', name: 'Friendly', voiceId: 'en-US-AndrewMultilingualNeural', voiceSpeed: 1.05, voicePitch: 0 },
-  { id: 'fish', name: 'Fish Audio', voiceId: 'openrouter:fish-audio/s2.1-pro-free:free', voiceSpeed: 1, voicePitch: 0 },
+  { id: 'fish', name: 'Fish Audio', voiceId: 'openrouter:fish:d33bd87d47a04c2eada3c5438047e32d', voiceSpeed: 1, voicePitch: 0 },
 ] as const;
 const JARVIS_VOICE = VOICE_PRESETS[0];
 const MORNING_KEY = 'jarvis-hud-morning-done';
@@ -504,7 +504,10 @@ export function useJarvis() {
         const pending = visible.slice(spokenUpTo);
         const cut = final ? pending.length : lastSentenceEnd(pending);
         // Start talking as soon as the first short sentence is in.
-        if (cut > 0 && (final || cut >= (spokenUpTo === 0 ? 6 : 20))) {
+        // Fish Audio's free tier allows few requests, so it gets longer chunks.
+        const fish = settingsRef.current.voiceId.startsWith('openrouter:');
+        const minimum = spokenUpTo === 0 ? (fish ? 60 : 6) : fish ? 180 : 20;
+        if (cut > 0 && (final || cut >= minimum)) {
           speaker?.enqueue(pending.slice(0, cut));
           spokenUpTo += cut;
         }

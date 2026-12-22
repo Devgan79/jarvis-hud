@@ -1159,7 +1159,7 @@ async def synthesize_speech(request: Request, body: SpeechSynthesizeRequest):
     from openjarvis.server import hud_openrouter  # noqa: PLC0415
 
     if voice_id.startswith(hud_openrouter.VOICE_PREFIX):
-        audio = await asyncio.to_thread(hud_openrouter.synthesize_wav, text)
+        audio = await asyncio.to_thread(hud_openrouter.synthesize_wav, text, voice_id)
         if audio:
             return Response(content=audio, media_type="audio/wav")
         voice_id = ""

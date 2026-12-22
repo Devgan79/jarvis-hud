@@ -322,26 +322,74 @@ def _stream_one(
         logger.warning("%s request failed: %s", provider, exc)
 
 
-def synthesize_wav(text: str) -> Optional[bytes]:
+# Fish Audio voices from its public library (fish.audio). Without a fixed
+# voice, Fish picks a different random speaker on every request, so the HUD
+# always sends one of these. Generic voices only: no imitations of real people.
+FISH_VOICES: List[Dict[str, str]] = [
+    {
+        "ref": "d33bd87d47a04c2eada3c5438047e32d",
+        "name": "British Narrator",
+        "gender": "Male",
+    },
+    {"ref": "bf322df2096a46f18c579d0baa36f41d", "name": "Adrian", "gender": "Male"},
+    {
+        "ref": "4ded85577e3243dcae310903d0ae75cc",
+        "name": "British Teacher",
+        "gender": "Male",
+    },
+    {"ref": "alloy", "name": "Alloy", "gender": "Male"},
+]
+_FISH_DEFAULT = FISH_VOICES[0]["ref"]
+_FISH_PREFIX = VOICE_PREFIX + "fish:"
+# The free tier answers "429 too many requests" once its quota is used up.
+# After one, stay on the backup voice for a while instead of flipping between
+# Fish and the backup on every sentence.
+_FISH_COOLDOWN_SECONDS = 120
+_fish_resting_until = 0.0
+
+
+def fish_reference(voice_id: str) -> str:
+    """Fish reference for a HUD voice id. Old ids get the default voice."""
+    if voice_id.startswith(_FISH_PREFIX):
+        return voice_id[len(_FISH_PREFIX) :] or _FISH_DEFAULT
+    return _FISH_DEFAULT
+
+
+def synthesize_wav(text: str, voice_id: str = "") -> Optional[bytes]:
     """Speak *text* with Fish Audio through OpenRouter. None on any failure."""
+    global _fish_resting_until
     key = api_key()
-    if not key:
+    if not key or time.time() < _fish_resting_until:
         return None
-    try:
-        response = httpx.post(
-            "https://openrouter.ai/api/v1/audio/speech",
-            headers={
-                "Authorization": f"Bearer {key}",
-                "Content-Type": "application/json",
-            },
-            json={"model": TTS_MODEL, "input": text, "response_format": "pcm"},
-            timeout=45.0,
-        )
-    except httpx.HTTPError as exc:
-        logger.warning("OpenRouter speech failed: %s", exc)
-        return None
-    if response.status_code != 200 or not response.content:
-        logger.warning("OpenRouter speech %s", response.status_code)
+    body = {
+        "model": TTS_MODEL,
+        "input": text,
+        "response_format": "pcm",
+        "voice": fish_reference(voice_id),
+    }
+    response = None
+    for attempt in range(2):
+        try:
+            response = httpx.post(
+                "https://openrouter.ai/api/v1/audio/speech",
+                headers={
+                    "Authorization": f"Bearer {key}",
+                    "Content-Type": "application/json",
+                },
+                json=body,
+                timeout=45.0,
+            )
+        except httpx.HTTPError as exc:
+            logger.warning("OpenRouter speech failed: %s", exc)
+            return None
+        if response.status_code != 429 or attempt:
+            break
+        time.sleep(1.5)  # a short burst limit often clears straight away
+    if response is None or response.status_code != 200 or not response.content:
+        status = response.status_code if response is not None else "no response"
+        logger.warning("OpenRouter speech %s", status)
+        if status == 429:
+            _fish_resting_until = time.time() + _FISH_COOLDOWN_SECONDS
         return None
     rate = _PCM_RATE
     content_type = response.headers.get("content-type", "")
@@ -359,16 +407,20 @@ def synthesize_wav(text: str) -> Optional[bytes]:
     return buffer.getvalue()
 
 
-def voice_option() -> Optional[Dict[str, Any]]:
+def voice_options() -> List[Dict[str, Any]]:
+    """The Fish voices, for the HUD's voice picker. Empty without a key."""
     if not api_key():
-        return None
-    return {
-        "id": VOICE_PREFIX + TTS_MODEL,
-        "name": "Fish Audio S2.1",
-        "gender": "",
-        "locale": "en-AI",
-        "natural": True,
-    }
+        return []
+    return [
+        {
+            "id": _FISH_PREFIX + voice["ref"],
+            "name": f"{voice['name']} (Fish Audio)",
+            "gender": voice["gender"],
+            "locale": "en-AI",
+            "natural": True,
+        }
+        for voice in FISH_VOICES
+    ]
 
 
 __all__ = [
@@ -379,5 +431,6 @@ __all__ = [
     "free_brains",
     "stream_chat",
     "synthesize_wav",
-    "voice_option",
+    "voice_options",
+    "fish_reference",
 ]

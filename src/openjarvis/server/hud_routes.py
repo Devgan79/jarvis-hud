@@ -103,8 +103,7 @@ async def list_voices() -> Dict[str, Any]:
             key=lambda v: (order.get(v["id"], len(order)), v["locale"], v["name"])
         )
         _voices_cache = voices
-    fish = hud_openrouter.voice_option()
-    voices = ([fish] if fish else []) + _voices_cache
+    voices = hud_openrouter.voice_options() + _voices_cache
     return {"voices": voices, "available": True}
 
 
